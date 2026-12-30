@@ -82,10 +82,10 @@ data:
     {{- if or (not (kindIs "invalid" .Values.defaultSettings.systemManagedComponentsNodeSelector)) (.Values.global.cattle.windowsCluster.enabled) }}
     system-managed-components-node-selector: {{ $windowsDefaultSettingNodeSelector := list }}{{ $defaultSettingNodeSelector := list -}}
       {{- if and .Values.global.cattle.windowsCluster.enabled .Values.global.cattle.windowsCluster.defaultSetting.systemManagedComponentsNodeSelector -}}
-        {{ $windowsDefaultSettingNodeSelector = .Values.global.cattle.windowsCluster.defaultSetting.systemManagedComponentsNodeSelector -}}
+        {{- $windowsDefaultSettingNodeSelector = include "longhorn.systemManagedComponentsNodeSelector" .Values.global.cattle.windowsCluster.defaultSetting.systemManagedComponentsNodeSelector -}}
       {{- end -}}
       {{- if not (kindIs "invalid" .Values.defaultSettings.systemManagedComponentsNodeSelector) -}}
-        {{- $defaultSettingNodeSelector = .Values.defaultSettings.systemManagedComponentsNodeSelector -}}
+        {{- $defaultSettingNodeSelector = include "longhorn.systemManagedComponentsNodeSelector" .Values.defaultSettings.systemManagedComponentsNodeSelector -}}
       {{- end -}}
       {{- $nodeSelector := list $windowsDefaultSettingNodeSelector $defaultSettingNodeSelector }}{{ join ";" (compact $nodeSelector) | quote -}}
     {{- end }}
@@ -118,6 +118,9 @@ data:
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.nodeDrainPolicy) }}
     node-drain-policy: {{ .Values.defaultSettings.nodeDrainPolicy | quote }}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.skipStrictLocalVolumeEvictionOnNodeDrain) }}
+    skip-strict-local-volume-eviction-on-node-drain: {{ .Values.defaultSettings.skipStrictLocalVolumeEvictionOnNodeDrain }}
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.detachManuallyAttachedVolumesWhenCordoned) }}
     detach-manually-attached-volumes-when-cordoned: {{ .Values.defaultSettings.detachManuallyAttachedVolumesWhenCordoned }}
@@ -182,6 +185,9 @@ data:
     {{- if not (kindIs "invalid" .Values.defaultSettings.storageNetwork) }}
     storage-network: {{ .Values.defaultSettings.storageNetwork | quote }}
     {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.dataPlaneIPFamily) }}
+    data-plane-ip-family: {{ .Values.defaultSettings.dataPlaneIPFamily | quote }}
+    {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.endpointNetworkForRWXVolume) }}
     endpoint-network-for-rwx-volume: {{ .Values.defaultSettings.endpointNetworkForRWXVolume | quote }}
     {{- end }}
@@ -236,6 +242,9 @@ data:
     {{- if not (kindIs "invalid" .Values.defaultSettings.v2DataEngine) }}
     v2-data-engine: {{ .Values.defaultSettings.v2DataEngine }}
     {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.localDataEngine) }}
+    local-data-engine: {{ .Values.defaultSettings.localDataEngine }}
+    {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.dataEngineHugepageEnabled) }}
     data-engine-hugepage-enabled: {{ include "longhorn.multiTypeSetting" .Values.defaultSettings.dataEngineHugepageEnabled }}
     {{- end }}
@@ -247,6 +256,9 @@ data:
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.dataEngineCPUIsolationEnabled) }}
     data-engine-cpu-isolation-enabled: {{ include "longhorn.multiTypeSetting" .Values.defaultSettings.dataEngineCPUIsolationEnabled }}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.dataEngineDedicatedMainCoreEnabled) }}
+    data-engine-dedicated-main-core-enabled: {{ include "longhorn.multiTypeSetting" .Values.defaultSettings.dataEngineDedicatedMainCoreEnabled }}
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.allowEmptyNodeSelectorVolume) }}
     allow-empty-node-selector-volume: {{ .Values.defaultSettings.allowEmptyNodeSelectorVolume }}
@@ -283,6 +295,9 @@ data:
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.rwxVolumeFastFailover) }}
     rwx-volume-fast-failover: {{ .Values.defaultSettings.rwxVolumeFastFailover}}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.rwxVolumeNumberOfConnections) }}
+    rwx-volume-number-of-connections: {{ .Values.defaultSettings.rwxVolumeNumberOfConnections }}
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.offlineReplicaRebuilding) }}
     offline-replica-rebuilding: {{ include "longhorn.multiTypeSetting" .Values.defaultSettings.offlineReplicaRebuilding }}
@@ -337,4 +352,13 @@ data:
     {{- end }}
     {{- if not (kindIs "invalid" .Values.defaultSettings.kubernetesMetricsServerMetricsEnabled) }}
     kubernetes-metrics-server-metrics-enabled: {{ .Values.defaultSettings.kubernetesMetricsServerMetricsEnabled }}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.backupEncryptionSecret) }}
+    backup-encryption-secret: {{ .Values.defaultSettings.backupEncryptionSecret | quote }}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.hookReleaseAttempts) }}
+    hook-release-attempts: {{ .Values.defaultSettings.hookReleaseAttempts | quote }}
+    {{- end }}
+    {{- if not (kindIs "invalid" .Values.defaultSettings.hookReleaseTimeout) }}
+    hook-release-timeout: {{ .Values.defaultSettings.hookReleaseTimeout | quote }}
     {{- end }}
